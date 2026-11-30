@@ -251,6 +251,12 @@ For each scenario below, decide whether **Way 1 (Script)**, **Way 2 (Console)**,
 :::
 :::
 
+::: {.callout-exercise}
+#### Extra: Running the 'expenses_calculator.py' script 
+
+Run the expenses calculator script either by clicking the run button in VSCode, or using the terminal. Add in expenses when requested.
+:::
+
 ## Summary: Three Ways of Running Python
 
 ::: {.callout-tip}
