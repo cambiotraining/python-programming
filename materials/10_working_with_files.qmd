@@ -215,9 +215,39 @@ os.makedirs(os.path.dirname(destination_file), exist_ok=True)
 shutil.move(source_file, destination_file)
 ```
 
-The same can be used to move directories. If the main task is moving files around - I would generally avoid using python to move around files, if you can use a bash script instead.
+The same can be used to move directories. 
+
+## Copying files
+
+The `shutil` module can also be used to copy files in python. Unlike moving, copying leaves the original file where it is.
+
+```python
+import shutil
+import os
+
+# Define paths
+source_file = 'source_folder/file.txt'
+destination_file = 'destination_folder/file.txt'
+
+# Create the destination folder if it doesn't exist
+os.makedirs(os.path.dirname(destination_file), exist_ok=True)
+
+# Copy the file
+shutil.copy(source_file, destination_file)
+```
+
+`shutil.copy2()` works in the same way, but also keeps the file's metadata, such as when it was last modified. To copy a whole folder and everything inside it, use `shutil.copytree()`:
+
+```python
+# Copy a folder and all of its contents
+shutil.copytree('source_folder', 'backup_folder')
+```
+
+::: {.callout-note}
+If the main task is moving/copying files or folders around - I would generally avoid using python, if you can use a bash script instead.
 Generally python scripts will open, read and create files during for example data analysis.
 *Attend the training facilities unix course to learn more*
+:::
 
 ## Exercises
 
