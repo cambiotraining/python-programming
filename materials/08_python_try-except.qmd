@@ -174,11 +174,13 @@ print(get_element(sample_list, "one"))   # Triggers TypeError caught by Exceptio
 
 ::: {.callout-exercise}
 
-#### Exercise 2: Count Nucleotide Occurrences
+#### Exercise 2: Count DNA Bases
 
 {{< level 2 >}}
 
-Given a DNA sequence, count the occurrences of valid nucleotides (`A`, `T`, `C`, `G`). What exceptions might occur? Use `try` and `except` to deal with them.
+DNA is the molecule that carries the genetic instructions in living things. Scientists usually write it as a long string of letters, where each letter stands for one of four building blocks called **bases**: `A`, `T`, `C` and `G`. A DNA sequence might look like `"ATCGGATC"`.
+
+Given a DNA sequence, count how many times each valid base (`A`, `T`, `C`, `G`) appears. What exceptions might occur in a record? Use `try` and `except` to deal with them.
 
 *Use a dictionary and `try...except` to catch errors rather than a long chain of `if-elif` statements.*
 
@@ -197,21 +199,21 @@ count_T = 0
 count_C = 0
 count_G = 0
 
-# Count nucleotides
-for nucleotide in dna_sequence:
-    if nucleotide == 'A':
+# Count bases
+for base in dna_sequence:
+    if base == 'A':
         count_A += 1
-    elif nucleotide == 'T':
+    elif base == 'T':
         count_T += 1
-    elif nucleotide == 'C':
+    elif base == 'C':
         count_C += 1
-    elif nucleotide == 'G':
+    elif base == 'G':
         count_G += 1
 
 print(f"A: {count_A}, T: {count_T}, C: {count_C}, G: {count_G}")
 ```
 
-However these DNA sequences might include invalid characters like X or N.
+However, real DNA sequences don't always contain only these four letters. When the machine reading the DNA can't tell which base is in a position, it often writes `N` (meaning "unknown"), and typos or file errors can add other characters like `X`.
 
 When storing counts in a dictionary, attempting to access an invalid key directly raises a `KeyError`. We can catch this with `try...except`:
 
@@ -221,16 +223,17 @@ dna_sequence = "ATCGATCGXATCGATCGN"  # Contains invalid bases 'X' and 'N'
 counts = {'A': 0, 'T': 0, 'C': 0, 'G': 0}
 invalid_counts = {}
 
-for position, nucleotide in enumerate(dna_sequence):
+for position, base in enumerate(dna_sequence):
     try:
-        counts[nucleotide] += 1
+        counts[base] += 1
     except KeyError:
-        # Catch unexpected nucleotides not present in our dictionary
-        invalid_counts[nucleotide] = invalid_counts.get(nucleotide, 0) + 1
+        # Catch unexpected characters not present in our dictionary
+        invalid_counts[base] = invalid_counts.get(base, 0) + 1
 
 print("Valid Base Counts:", counts)
 print("Invalid Base Counts:", invalid_counts)
 ```
+
 **Key Advantages:**
 
 - Avoids long if-elif conditional structures.

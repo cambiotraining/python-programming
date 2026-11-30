@@ -25,7 +25,7 @@ In between, there can be layers like assembly language, operating systems, and l
 
 ## Let's test what python can do!
 
-Before discussing python in more detail and trying to write any code, the best way of showing python's capabilities is to show what it can do, by running a script! Have a go at the first exercise in the exercises section. 
+Before discussing Python in more detail and trying to write any code, the best way of showing Python's capabilities is to show what it can do, by running a script! Let's look at the first demonstration in the exercises section.
 
 By the end of this course you will be able understand how this script works and be able to write the equivalent script yourself!
 
@@ -41,18 +41,108 @@ Python is a versatile programming language created in the late 1980s by Guido va
 **Key Features:**
 
 1. **Interpreted:** In most implementations Python is usually interpreted - This means it executes code line-by-line (making debugging easier compared to compiled languages) - see below
-2. **Object-Oriented Programming (OOP):** Supports the OOP paradigm through classes and objects, enabling structured, reusable, and scalable code for larger projects. - we will see examples of this later, but for now you do not need to worry too much about this.
+2. **Object-Oriented Programming (OOP):** Supports the OOP paradigm through classes and objects, enabling structured, reusable, and scalable code for larger projects.
+*For now you do not need to worry too much about this. Intermediate python courses with cover this in more detail*
+
 3. **Very High-Level Language (VHLL):** Allows complex operations to be expressed in simple, single statements.
 You can think of programming languages forming layers built atop one another.
 
-**What is a high level language**
+**What is a high level language?**
 
-At the very low level you have binary machine code (1s and 0s) that the hardware interprets. When you start with python a high level programming language it is very simple to write. It abstracts away lots of things that need to be instructed like how to manage memory etc. This is then converted into a lower representation (e.g. ususally bytecode in the case of python), which is then eventually converted into the final binary machine code. In these conversions, the specifics are added. Lower level coding languages deal with more of the specifics (which if you are very very good can make your code more efficient, but are cumbersome to write code in). That is why most people only write code in high level languages.
+At the very low level you have binary machine code (1s and 0s) that the hardware interprets. When you start with python a high level programming language it is very simple to write. It abstracts away lots of things that need to be instructed like how to manage memory etc. This is then converted into a lower representation (e.g. ususally bytecode in the case of python), which is then eventually converted into the final binary execution code. In these conversions, the specifics are added. Lower level coding languages deal with more of the specifics (which if you are very very good can make your code more efficient, but are cumbersome to write code in). That is why most people only write code in high level languages.
 
 Interpreters/compilers sit between to convert one coding language to the lower level. 
 Interpreters run line by line, whereas compilers often generally deal with the whole code or whole chunks of code at once. Interpreted languages are therefore usually easier to debug (find out where the faults are). It will usually tell you the line which failed in the error message.
 
+
+```{python}
+#| echo: false
+#| label: fig-python-to-binary
+#| fig-cap: "A very simple representation of how one line of Python is run. The code is compiled to bytecode (shown in readable form, from Python 3.13, with one instruction also shown as raw bytes). The interpreter, a C program compiled to machine code ahead of time, runs each bytecode instruction on the CPU. The text \"Hi\" is passed as bytes to the operating system, which displays it. Exact instructions differ between Python versions and CPU types."
+ 
+import matplotlib.pyplot as plt
+from matplotlib.patches import FancyBboxPatch
+ 
+fig, ax = plt.subplots(figsize=(8.5, 6.5))
+ax.set_xlim(0, 100)
+ax.set_ylim(0, 75)
+ax.axis("off")
+ 
+ 
+def box(x, y, w, h, title):
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.3,rounding_size=1",
+                                facecolor="white", edgecolor="black", lw=1.5))
+    ax.text(x + w / 2, y + h - 3, title, ha="center", va="center",
+            fontsize=9.8, fontweight="bold")
+ 
+ 
+def body(x, y, text, size=7.6, mono=False, colour="black"):
+    ax.text(x, y, text, ha="center", va="center", fontsize=size, color=colour,
+            family="monospace" if mono else "sans-serif", linespacing=1.35)
+ 
+ 
+def arrow(x0, y0, x1, y1):
+    ax.annotate("", xy=(x1, y1), xytext=(x0, y0),
+                arrowprops=dict(arrowstyle="-|>", color="black", lw=1.5))
+ 
+ 
+ax.text(50, 72, "From Python Code to Binary", ha="center", fontsize=12.8, fontweight="bold")
+ 
+# --- High level -> low level axis ---
+arrow(4, 62, 96, 62)
+ax.text(4, 64.5, "High level: easy to write", ha="left", fontsize=8.1)
+ax.text(96, 64.5, "Low level: what the hardware runs", ha="right", fontsize=8.1)
+ax.text(50, 58.5, "More detail added at each step (memory, OS, CPU)",
+        ha="center", fontsize=7.6, style="italic", color="#555")
+ 
+# --- Row 1: the steps ---
+n, w, h, y = 4, 16, 27, 27
+gap = (100 - n * w) / (n + 1)
+xs = [gap + i * (w + gap) for i in range(n)]
+cx = [x + w / 2 for x in xs]
+ 
+box(xs[0], y, w, h, "Python code")
+body(cx[0], y + 12, 'print("Hi")', size=8.5, mono=True)
+ 
+box(xs[1], y, w, h, "Bytecode")
+body(cx[1], y + 14.5, "LOAD_NAME print\nPUSH_NULL\nLOAD_CONST 'Hi'\nCALL 1\nPOP_TOP",
+     size=7.2, mono=True)
+body(cx[1], y + 5.5, "LOAD_CONST as bytes:", size=6.4, colour="#444")
+body(cx[1], y + 2.8, "01010011 00000000", size=6.8, mono=True)
+ 
+box(xs[2], y, w, h, "Interpreter")
+body(cx[2], y + 12, "A compiled C\nprogram that runs\neach instruction\nin turn.", size=7.2)
+ 
+box(xs[3], y, w, h, "CPU")
+body(cx[3], y + 15, "Runs instructions\nsuch as:", size=7.2)
+body(cx[3], y + 7, "syscall\n00001111 00000101", size=6.8, mono=True)
+ 
+arrow_labels = ["compiled\nto", "executed\nby", "runs\non"]
+for i, label in enumerate(arrow_labels):
+    x0, x1 = xs[i] + w + 0.6, xs[i + 1] - 0.6
+    arrow(x0, y + h / 2, x1, y + h / 2)
+    ax.text((x0 + x1) / 2, y + h / 2 + 1.5, label, ha="center", va="bottom",
+            fontsize=6.4, color="#555", linespacing=1.2)
+ 
+# --- Row 2: output, separate from the conversion steps ---
+sw, sh, sy = 17, 12, 2
+sx = 50 - sw / 2
+box(sx, sy, sw, sh, "Screen")
+body(50, sy + 4, "Hi", size=11.0, mono=True)
+ 
+mid = sy + sh / 2 - 1
+ax.plot([cx[3], cx[3]], [y - 0.8, mid], color="black", lw=1.5, solid_capstyle="projecting")
+arrow(cx[3], mid, sx + sw + 0.8, mid)
+label_x = (sx + sw + cx[3]) / 2
+ax.text(label_x, mid + 6, "Text sent via the OS:", ha="center", fontsize=7.2)
+ax.text(label_x, mid + 2.5, "01001000 01101001", ha="center", fontsize=6.8,
+        family="monospace")
+ 
+plt.show()
+```
+
 **The syntax is one of the main things that defines a coding language.** 
+
 The syntax refers to the grammar and punctuation of the language. i.e. how the language is structured and written. 
 We will learn the basic syntax for python in this course.
 
@@ -89,14 +179,15 @@ We will demonstrate use of NumPy in this course.
 
 - Python has a large supportive community, offering tutorials, open-source contributions, and plenty of resources. We will look at some of the places you can go to for help.
 
-* For a more detailed look at the pros and cons of python as a coding language please see the following materials: 
+::: {.callout-note}
+#### Further Reading: Pros and Cons of Python
+For a more detailed look at the pros and cons of Python as a coding language, please see the following materials:
 
-https://kavihshah.github.io/Intro-to-Python/
-Shah, K. H. (2025, January 15). Intro to Python, Part III Systems Biology, University of Cambridge. Zenodo. https://doi.org/10.5281/zenodo.14651795
-
-https://www.netguru.com/blog/python-pros-and-cons
-https://www.linode.com/docs/guides/pros-and-cons-of-python/
-
+- **Intro to Python (University of Cambridge):** <https://kavihshah.github.io/Intro-to-Python/> *Look at the "Why Learn Python" section* 
+  *Citation:* Shah, K. H. (2025, January 15). *Intro to Python, Part III Systems Biology, University of Cambridge*. Zenodo. <https://doi.org/10.5281/zenodo.14651795>
+- **Netguru Blog – Python Pros and Cons:** <https://www.netguru.com/blog/python-pros-and-cons>
+- **Linode Docs – Pros and Cons of Python:** <https://www.linode.com/docs/guides/pros-and-cons-of-python/>
+:::
 ## Summary
 
 ::: {.callout-tip}
@@ -113,28 +204,25 @@ https://www.linode.com/docs/guides/pros-and-cons-of-python/
 
 ## Exercises
 
-::: {.callout-exercise}
-#### Running a Python Script
-*To do this exercise, you will need to have followed the setup instructions, including installing VSCode and Python. They can be found in these course materials.*
+::: {.callout-note}
+#### Running a Python Script (Demonstration)
+*To run the script yourself later, you will need to have followed the setup instructions, including installing VSCode and Python. They can be found in these course materials.*
 
-Open Visual Studio Code. Open the Scripts folder and open "expense_calculator.py". Press the play button (triangle) to run the script.
+In this demonstration, we will open Visual Studio Code, navigate to the Scripts folder, and open "expense_calculator.py". Pressing the play button (triangle) runs the script.
 
-This script is a simple expense tracker that lets users record spending in four categories: food, transport, entertainment, and other. It first tries to load any existing expenses from a CSV file and stores them in a list. Users can then input new expenses, which are validated for category and numeric amount before being added. Finally, all expenses are saved back to the CSV file, overwriting previous contents.
+This script is a simple expense tracker that lets users record spending in four categories: food, transport, entertainment, and other. 
 
-Q1. When looking at the script are there any keywords or symbols that you notice?
+It first tries to load any existing expenses from a CSV file and stores them in a list. Users can then input new expenses, which are validated for category and numeric amount before being added. Finally, all expenses are saved back to the CSV file, overwriting previous contents.
 
-Q2. What logic is involved? - Can you create a flow chart reflecting what is done?
+**Keywords and symbols to notice**
 
-Q3. Now you have seen a small snapshot of what can be done with very basic python - can you think of any scripts you might want to write in Python?
-
-::: {.callout-answer}
-
-Q1. you might notice the use of ```"x"``` quotation marks, ```=``` equals sign, ```{}``` curly brackets, and ```:``` colons.
+When looking at the script, you might notice the use of ```"x"``` quotation marks, ```=``` equals sign, ```{}``` curly brackets, and ```:``` colons. This forms the grammar of the python programming language.
 
 By the end of this course you will be able to produce a script like this one.
 
-Q2.
-A flow chart representing the python expense calculator:
+**Logic and flow**
+
+A flow chart representing the Python expense calculator is as follows:
 ```{python}
 #| echo: false
 
@@ -254,9 +342,12 @@ plt.show()
 
 ```
 
+**What else can you write in Python?**
 
-Q3.
-There are many different scripts you may wish to write in python.
+Now you have seen a small snapshot of what can be done with very basic Python, there are many different scripts you may wish to write in the future. Have a think about what you might want to use python for.
+
+Here are some examples.
+
 Everyday tasks:
 
 - Organising/renaming files
@@ -265,14 +356,12 @@ Everyday tasks:
 
 Research tasks:
 
-- Data Analysis
+- Data analysis
 - Data visualisation
 
-Some of the reason we write a scripts for something are:
+Some of the reasons we write scripts for something are:
 
 - If it has to be done many times
 - If it needs to be reproducible and the flow from inputs to outputs recorded exactly
 - There are coding tools that can help with the task
-
-:::
 :::

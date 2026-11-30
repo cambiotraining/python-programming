@@ -31,7 +31,7 @@ This matters because, by default, Python will look for any other files it needs 
 
 ## What Is a Terminal?
 
-In the last section, you pressed a play button to run a script, and a box appeared at the bottom of your screen asking you to type something in. That box has a name: it is called the **terminal**.
+In the last section, we pressed a play button to run a script, and a box appeared at the bottom of your screen asking you to type something in. That box has a name: it is called the **terminal**.
 
 A terminal is simply a plain text window where you type instructions for your computer, instead of clicking on menus and icons with your mouse. It looks a little old-fashioned, but it is one of the most useful tools you will use as a programmer in particular because it is much quicker than using the mouse.
 
@@ -43,7 +43,7 @@ A **script** is simply a text file with your Python code saved inside it, ending
 
 There are two equally valid ways to run a script:
 
-- Press the **Play button** in VS Code, just as you did in the last section.
+- Press the **Play button** in VS Code, just as we did in the last section.
 - Type the command yourself directly into the terminal:
 
 ```bash
@@ -62,7 +62,7 @@ Note that on your own machines, you do not want to be running things on the defa
 ::: {.callout-tip}
 ## Working directory
 If running your script is not working from the terminal check that you are in the correct working directory. You need to be in the correct directory to run a python script from the terminal. 
-As we opened the scripts foldr in VSCode, it should automatically that as the working directory - e.g. where the expense_calculator.py is located
+As we opened the scripts folder in VSCode, it should automatically that as the working directory - e.g. where the expense_calculator.py is located
 :::
 
 **Example:** Imagine you saved a file called `hello.py` containing one line of code:

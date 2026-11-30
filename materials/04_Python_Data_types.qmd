@@ -42,8 +42,6 @@ In this lesson, we will look closely at the data types you will use most often. 
 Python also has a small number of more specialised data types — `complex`, `range`, `frozenset`, and the binary types `bytes`, `bytearray`, and `memoryview`. You will meet `range` later in the course. We will only mention them briefly on this page, without going through worked examples, as you are unlikely to need them yet.
 :::
 
-It is also possible to define your own **custom data types**, and to use extra data types from external packages — for example, **NumPy arrays** and **pandas DataFrames** are extremely useful for working with data, and the **decimal module** is useful for money and other calculations that need exact rounding. We will meet these later in the course.
-
 ## None Type
 
 `None` is a special value in Python that represents "nothing" or "no value at all". It is often used as a placeholder, for example when a variable exists but does not have a proper value yet.

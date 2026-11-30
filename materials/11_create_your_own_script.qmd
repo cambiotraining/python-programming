@@ -9,6 +9,39 @@ title: Create your own Scripts
 
 :::
 
+```{python}
+#| include: false
+# ---------------------------------------------------------------------------
+# Hidden setup (not shown on the rendered page).
+# Copies the Papers folder into a temporary directory and makes that the
+# working directory, so the answer code below runs for real and shows its
+# output without touching the original files.
+# Set PAPERS_SOURCE to where the Papers folder lives relative to this .qmd
+# (the first existing path in the list is used).
+# ---------------------------------------------------------------------------
+import os, shutil, tempfile
+
+PAPERS_SOURCE = ["data/Papers", "../data/Papers", "course_files/data/Papers",
+                 "../course_files/data/Papers", "Papers"]
+PAPERS_SOURCE = next((os.path.abspath(p) for p in PAPERS_SOURCE if os.path.isdir(p)), None)
+if PAPERS_SOURCE is None:
+    raise FileNotFoundError("Could not find the Papers folder - set PAPERS_SOURCE in the hidden setup chunk.")
+
+ORIGINAL_DIR = os.getcwd()
+DEMO_DIR = tempfile.mkdtemp(prefix="course_data_")
+
+import atexit
+atexit.register(shutil.rmtree, DEMO_DIR, True)  # delete the temp folder when Python exits, even after an error
+
+def reset_papers():
+    """Put a fresh, unsorted copy of the papers into the temporary data folder."""
+    os.chdir(DEMO_DIR)
+    shutil.rmtree(os.path.join(DEMO_DIR, "Papers"), ignore_errors=True)
+    shutil.copytree(PAPERS_SOURCE, os.path.join(DEMO_DIR, "Papers"))
+
+reset_papers()
+```
+
 ::: {.callout-exercise}
 #### Exercise 6: File parsing and renaming
 {{< level 3 >}}
@@ -27,12 +60,42 @@ for page in reader.pages:
     print(text)
 ```
 
-Remember to use the tools we have covered so far (opening/writing files, `os`, `shutil`, `try`/`except`). If you need help, talk to each other or ask an instructor. Work through the hints below one at a time if you get stuck — each one includes a worked example of just that step.
+Remember to use the tools we have covered so far (opening/writing files, `os`, `shutil`, `try`/`except`). If you need help, talk to each other or ask an instructor.
+
+If you already have an idea of how to do this, go ahead and write the script your own way without the hints. Otherwise, work through the hints below one at a time if you get stuck — each one includes a worked example of just that step. **Part A** gets everything working for a single PDF, and **Part B** then does the same for all of them.
+
+:::
 
 ::: {.callout-hint}
-#### Hint 1: List the PDF files in your folder
+#### Hint 0: Plan your strategy
 
-Before reading any text, write the code that lists every file in your target folder and filters it down to just the `.pdf` files.
+Before writing any code, think about how you would do this task by hand, and break it down into small steps that you can solve one at a time. Write the steps down as a list or as comments in your script. A good approach is to get every step working for **one** PDF first, and only then repeat it for all of them.
+
+::: {.callout-answer}
+
+One way to break it down:
+
+1. Move into the folder that holds the data.
+2. For **one** PDF:
+    - get the text out of it, and look at what comes out
+    - split the text into words
+    - decide on some categories, and keywords for each one
+    - count the keyword matches to pick the best category
+    - create a folder for that category and move the file into it
+3. For **all** the PDFs:
+    - list the PDF files in the folder
+    - repeat the steps above for each file in a loop
+    - make sure one bad file doesn't crash the whole script
+
+:::
+:::
+
+### Part A: One PDF
+
+::: {.callout-hint}
+#### Hint 1: Set your working directory
+
+Make sure Python is working in the folder that contains your data. Use `os.getcwd()` to see where you are now, and `os.chdir()` to move to the `data` folder in your course files (e.g. `~/course_files/data`, or wherever you have placed it on your machine). Then list its contents to check you can see the `Papers` folder.
 
 ::: {.callout-answer}
 
@@ -40,9 +103,16 @@ Before reading any text, write the code that lists every file in your target fol
 #| eval: false
 import os
 
-target_path = "./Papers"
-pdf_files = [f for f in os.listdir(target_path) if f.lower().endswith(".pdf")]
-print(pdf_files)
+print(os.getcwd())  # where am I now?
+
+# change this if you placed the data folder somewhere else
+os.chdir(os.path.expanduser("~/course_files/data"))
+print(os.getcwd())  # e.g. /home/your_username/course_files/data
+```
+
+```{python}
+print(os.listdir())
+print(os.listdir("./Papers"))
 ```
 
 :::
@@ -51,12 +121,11 @@ print(pdf_files)
 ::: {.callout-hint}
 #### Hint 2: Extract text from a single PDF
 
-Write a small function that takes a filename and returns the text of its **first page** using `PyPDF2`. Test it on one file before doing anything else.
+Write a small function that takes a filename and returns the text of its **first page** using `PyPDF2`. Test it on one file before doing anything else. Print the start of the text and have a look at it — can you see the title and abstract? Which words tell you what field the paper is from?
 
 ::: {.callout-answer}
 
 ```{python}
-#| eval: false
 from PyPDF2 import PdfReader
 
 def get_first_page_text(pdf_path):
@@ -65,8 +134,14 @@ def get_first_page_text(pdf_path):
         return ""
     return reader.pages[0].extract_text()
 
-text = get_first_page_text("./Papers/example.pdf")
-print(text[:200])  # print just the start to check it worked
+text = get_first_page_text("./Papers/physics-08-00038.pdf")
+print(text[:600])  # print just the start to check it worked
+```
+
+Try a few other files too. Not every PDF comes out cleanly — in this one, some of the spaces between words have gone missing:
+
+```{python}
+print(get_first_page_text("./Papers/file.pdf")[:300])
 ```
 
 :::
@@ -80,7 +155,6 @@ Extend your function (or write a new one) so that instead of returning the whole
 ::: {.callout-answer}
 
 ```{python}
-#| eval: false
 def get_first_500_words(text):
     words = text.lower().split()
     return words[:500]
@@ -101,7 +175,6 @@ Decide on your own categories (e.g. `"biology"`, `"physics"`, `"maths"`) and, fo
 ::: {.callout-answer}
 
 ```{python}
-#| eval: false
 CATEGORIES = {
     "machine learning": ["training", "dataset", "network", "machine"],
     "physics": ["quantum", "particle", "energy", "field", "wave", "gravity"],
@@ -122,7 +195,6 @@ Write a function that takes your list of words (from Hint 3) and your `CATEGORIE
 ::: {.callout-answer}
 
 ```{python}
-#| eval: false
 def get_best_category(words, categories):
     scores = {cat: 0 for cat in categories}
     for word in words:
@@ -141,14 +213,63 @@ print(category)
 :::
 
 ::: {.callout-hint}
-#### Hint 6: Handle files that fail to read
+#### Hint 6: Create a category folder and move the file
 
-Not every PDF will read cleanly — some may be corrupted, password-protected, or contain no extractable text. Wrap your reading and scoring steps in a `try`/`except` block so that one bad file doesn't crash the whole script, and return `"error"` for any file that fails.
+Use `os.makedirs()` to create a subfolder for the category if one doesn't already exist, then use `shutil.move()` to move your PDF into it.
 
 ::: {.callout-answer}
 
 ```{python}
-#| eval: false
+import shutil
+
+target_path = "./Papers"
+filename = "physics-08-00038.pdf"
+
+source_path = os.path.join(target_path, filename)
+category_dir = os.path.join(target_path, category)
+os.makedirs(category_dir, exist_ok=True)
+
+destination_path = os.path.join(category_dir, filename)
+shutil.move(source_path, destination_path)
+print(f"Moved {filename} -> {category}/")
+```
+
+:::
+:::
+
+Once this works for one PDF, you are ready to do the same for all of them.
+
+### Part B: All the PDFs
+
+```{python}
+#| include: false
+reset_papers()  # hidden: start Part B from an unsorted folder
+```
+
+::: {.callout-hint}
+#### Hint 7: List the PDF files in your folder
+
+Write the code that lists every file in your target folder and filters it down to just the `.pdf` files.
+
+::: {.callout-answer}
+
+```{python}
+target_path = "./Papers"
+pdf_files = [f for f in os.listdir(target_path) if f.lower().endswith(".pdf")]
+print(pdf_files)
+```
+
+:::
+:::
+
+::: {.callout-hint}
+#### Hint 8: Handle files that fail to read
+
+Not every PDF will read cleanly — some may be corrupted, password-protected, or contain no extractable text. Wrap your reading and scoring steps from Part A in a `try`/`except` block so that one bad file doesn't crash the whole script, and return `"error"` for any file that fails.
+
+::: {.callout-answer}
+
+```{python}
 def get_best_category_safe(pdf_path, categories):
     try:
         text = get_first_page_text(pdf_path)
@@ -157,22 +278,22 @@ def get_best_category_safe(pdf_path, categories):
     except Exception as e:
         print(f"Error reading {pdf_path}: {e}")
         return "error"
+
+for filename in pdf_files:
+    print(filename, "->", get_best_category_safe(os.path.join(target_path, filename), CATEGORIES))
 ```
 
 :::
 :::
 
 ::: {.callout-hint}
-#### Hint 7: Create category folders and move the files
+#### Hint 9: Create category folders and move all the files
 
-For each PDF, use `os.makedirs()` to create a subfolder for its category if one doesn't already exist, then use `shutil.move()` to move the file into it. Skip any file categorised as `"error"`.
+Now loop over every PDF. For each one, use `os.makedirs()` to create a subfolder for its category if one doesn't already exist, then use `shutil.move()` to move the file into it. Skip any file categorised as `"error"`.
 
 ::: {.callout-answer}
 
 ```{python}
-#| eval: false
-import shutil
-
 for filename in pdf_files:
     source_path = os.path.join(target_path, filename)
     category = get_best_category_safe(source_path, CATEGORIES)
@@ -191,15 +312,19 @@ for filename in pdf_files:
 :::
 :::
 
+```{python}
+#| include: false
+reset_papers()
+```
+
 ::: {.callout-hint}
-#### Hint 8: Wrap it all into a single function
+#### Hint 10: Wrap it all into a single function
 
 Combine everything above into one function that takes a folder path, checks it exists, and sorts every PDF inside it into category subfolders. This makes your script reusable on any folder, not just the one you tested with.
 
 ::: {.callout-answer}
 
 ```{python}
-#| eval: false
 def organize_by_defined_categories(target_path):
     if not os.path.exists(target_path):
         print(f"Error: The directory '{target_path}' does not exist.")
@@ -222,6 +347,8 @@ def organize_by_defined_categories(target_path):
         destination_path = os.path.join(category_dir, filename)
         shutil.move(source_path, destination_path)
         print(f"Moved {filename} -> {category}/")
+
+organize_by_defined_categories("./Papers")
 ```
 
 :::
@@ -229,11 +356,15 @@ def organize_by_defined_categories(target_path):
 
 Once you've worked through the steps above, put everything together into a complete script. Two example full solutions are given below — your own does not need to match either of these, as long as it combines file reading, categorisation and moving files using the tools covered so far.
 
+```{python}
+#| include: false
+reset_papers()
+```
+
 ::: {.callout-answer}
 #### Example answer 1: sort and rename into numbered files
 
 ```{python}
-#| eval: false
 import os
 import shutil
 from PyPDF2 import PdfReader
@@ -261,7 +392,7 @@ def classify_field(text):
         return "other"
 
 # Extract text from every PDF in the folder
-pdf_folder = "papers"
+pdf_folder = "Papers"
 extracted_text = {}
 for filename in os.listdir(pdf_folder):
     if filename.endswith(".pdf"):
@@ -292,11 +423,15 @@ This approach builds a dictionary of extracted text first, classifies each paper
 
 :::
 
+```{python}
+#| include: false
+reset_papers()
+```
+
 ::: {.callout-answer}
 #### Example answer 2: sort by keyword scoring, keep original filenames
 
 ```{python}
-#| eval: false
 import os
 import shutil
 from PyPDF2 import PdfReader
@@ -378,126 +513,12 @@ if __name__ == "__main__":
 This approach scores keyword matches per category using a word-cleaning step (stripping punctuation with `filter(str.isalpha, word)`), wraps both the PDF-reading and the file-moving steps in their own `try`/`except` blocks, and **sorts files into folders while keeping their original filenames**.
 
 :::
-:::
 
-<!-- ::: {.callout-exercise}
-#### File Parsing and renaming Exercise
-{{< level 2 >}}
-
-I have given you a list of pdf files which are science papers of different fields.
-To read these filles you will need the PyPDF2 package.
-Use pip to install this package.
-
-Then get the text in the following way:
-
-from PyPDF2 import PdfReader
-
-reader = PdfReader("example.pdf")
-for page in reader.pages:
-    text = page.extract_text()
-    print(text)
-
-Write a script to use the text to sort the pdf files in a way that makes sense to you, and rename the pdf's to meaningful file names.
-
-Remember to use all the tools we have looked at so far. If you need help you can talk to eachother and ask the instructors. -->
-
-<!--
-::: {.callout-answer}
+```{python}
+#| include: false
+os.chdir(ORIGINAL_DIR)  # hidden: tidy up the temporary folder
+shutil.rmtree(DEMO_DIR, ignore_errors=True)
 ```
-import os
-import shutil
-from PyPDF2 import PdfReader
-
-# Your specified categories and keywords
-CATEGORIES = {
-    "machine learning": ["training", "dataset", "network", "machine"],
-    "physics": ["quantum", "particle", "energy", "field", "wave", "gravity"],
-    "biology": ["cell", "dna", "gene", "protein", "organism", "neuroscience", "ecology", "microbiology","habitat"],
-    "maths": ["theorem", "proof", "equation", "lemma"],
-}
-
-def get_best_category(pdf_path):
-    """Reads first 500 words and matches against the CATEGORIES dictionary."""
-    try:
-        reader = PdfReader(pdf_path)
-        if not reader.pages:
-            return "uncategorized"
-            
-        # Get first page and slice first 500 words
-        text = reader.pages[0].extract_text().lower()
-        words = text.split()[:500]
-        
-        scores = {cat: 0 for cat in CATEGORIES}
-        
-        for word in words:
-            clean_word = "".join(filter(str.isalpha, word))
-            for cat, keywords in CATEGORIES.items():
-                if clean_word in keywords:
-                    scores[cat] += 1
-        
-        best_cat = max(scores, key=scores.get)
-        return best_cat if scores[best_cat] > 0 else "uncategorized"
-    except Exception as e:
-        print(f"Error reading {pdf_path}: {e}")
-        return "error"
-
-def organize_by_defined_categories(target_path):
-    """
-    Organizes PDFs within the specified target_path into category subfolders.
-    """
-    # Verify the directory exists
-    if not os.path.exists(target_path):
-        print(f"Error: The directory '{target_path}' does not exist.")
-        return
-
-    # 1. Identify all PDF files specifically in the provided target_path
-    pdf_files = [f for f in os.listdir(target_path) if f.lower().endswith('.pdf')]
-    
-    if not pdf_files:
-        print(f"No PDF files found in '{target_path}'.")
-        return
-
-    for filename in pdf_files:
-        # Create full path to the source file
-        source_file_path = os.path.join(target_path, filename)
-        
-        print(f"Analyzing: {filename}...")
-        
-        # 2. Determine category
-        category = get_best_category(source_file_path)
-        
-        if category == "error":
-            continue
-
-        # 3. Create category folder inside the target path
-        category_dir = os.path.join(target_path, category)
-        if not os.path.exists(category_dir):
-            os.makedirs(category_dir)
-            
-        # 4. Define the final destination path
-        destination_path = os.path.join(category_dir, filename)
-        
-        # 5. Move File
-        try:
-            shutil.move(source_file_path, destination_path)
-            print(f"  -> Sorted into: {category}")
-        except Exception as e:
-            print(f"  -> Error moving {filename}: {e}")
-
-if __name__ == "__main__":
-    # Specify your path here
-    my_papers_folder = './Papers' 
-    
-    # Pass the path into the function
-    organize_by_defined_categories(my_papers_folder)
-    
-    print("\nOrganization complete.")
-```
-:::
--->
-
-<!-- ::: -->
-
 
 ## Summary
 
