@@ -27,7 +27,7 @@ book:
         - materials/10_working_with_files.qmd
         - materials/11_create_your_own_script.qmd 
 
-    - part: "Session 4: Testing your ability with NumPy"
+    - part: "Session 4: Demonstrating NumPy"
       chapters:
         #- materials/
         - materials/12_working_with_numpy.qmd
@@ -43,7 +43,7 @@ book:
         #-the-OOP-syntax
         #-Exercise - main exercise - create your own class
 
-    - part: "Session 6: Help Session"
+    - part: "Session 5: Help Session"
       chapters:
         - materials/20_Help_Session.qmd
         #-Exercise - instructors help participants with their setup for specific use cases
