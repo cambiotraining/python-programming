@@ -186,14 +186,6 @@ This is exactly the same however you need to replace `'w'` with `'a'` for append
 Use the `'wb'` for writing binaries for example.
 
 
-::: {.callout-note}
-#### Reading and writing files
-{{< level 2 >}}
-
-Use the above in python to first write to a file your expenses in the correct format that our expense_calculator expects it. Then read and append to the file some more expenses.
-Finally test your file with the expense_calculator script.
-
-:::
 
 
 ## Moving files
@@ -429,6 +421,15 @@ In short: `with` looks after closing the file once it is open; `try`/`except` lo
 This pattern — wrapping a `with` block in `try`/`except` — is very common when working with files that may or may not exist yet, such as loading data that is created the first time a program runs successfully.
 
 :::
+:::
+
+::: {.callout-exercise}
+#### Extra: Writing files
+{{< level 2 >}}
+
+Figure out the format that the expense_calculator script uses. First write to a file your expenses in the correct format that our expense_calculator expects it. Then read and append to the file some more expenses using standard python.
+Finally, test your file with the expense_calculator script, using the script to append some more expenses.
+
 :::
 
 ## Summary
