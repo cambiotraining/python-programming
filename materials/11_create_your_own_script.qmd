@@ -43,7 +43,7 @@ reset_papers()
 ```
 
 ::: {.callout-exercise}
-#### Exercise 6: File parsing and renaming
+#### File parsing and renaming
 {{< level 3 >}}
 
 I have given you a folder of PDF files which are science papers from different fields. Your task is to write a script that reads each file, works out what field it belongs to, and uses this to sort the files into meaningful category subfolders.
@@ -190,7 +190,7 @@ print(CATEGORIES.keys())
 ::: {.callout-hint}
 #### Hint 5: Score a paper against your categories
 
-Write a function that takes your list of words (from Hint 3) and your `CATEGORIES` dictionary (from Hint 4), and counts how many keyword matches occur for each category. Return the category with the highest score — or `"uncategorized"` if there were no matches at all.
+Write a function that takes your list of words (from Hint 3) and your `CATEGORIES` dictionary (from Hint 4), and counts how many keyword matches occur for each category. Return the category with the highest score — or `"uncategorised"` if there were no matches at all.
 
 ::: {.callout-answer}
 
@@ -203,7 +203,7 @@ def get_best_category(words, categories):
             if clean_word in keywords:
                 scores[cat] += 1
     best_cat = max(scores, key=scores.get)
-    return best_cat if scores[best_cat] > 0 else "uncategorized"
+    return best_cat if scores[best_cat] > 0 else "uncategorised"
 
 category = get_best_category(first_500, CATEGORIES)
 print(category)
@@ -325,7 +325,7 @@ Combine everything above into one function that takes a folder path, checks it e
 ::: {.callout-answer}
 
 ```{python}
-def organize_by_defined_categories(target_path):
+def organise_by_defined_categories(target_path):
     if not os.path.exists(target_path):
         print(f"Error: The directory '{target_path}' does not exist.")
         return
@@ -348,7 +348,7 @@ def organize_by_defined_categories(target_path):
         shutil.move(source_path, destination_path)
         print(f"Moved {filename} -> {category}/")
 
-organize_by_defined_categories("./Papers")
+organise_by_defined_categories("./Papers")
 ```
 
 :::
@@ -449,7 +449,7 @@ def get_best_category(pdf_path):
     try:
         reader = PdfReader(pdf_path)
         if not reader.pages:
-            return "uncategorized"
+            return "uncategorised"
         # Get first page and slice first 500 words
         text = reader.pages[0].extract_text().lower()
         words = text.split()[:500]
@@ -460,14 +460,14 @@ def get_best_category(pdf_path):
                 if clean_word in keywords:
                     scores[cat] += 1
         best_cat = max(scores, key=scores.get)
-        return best_cat if scores[best_cat] > 0 else "uncategorized"
+        return best_cat if scores[best_cat] > 0 else "uncategorised"
     except Exception as e:
         print(f"Error reading {pdf_path}: {e}")
         return "error"
 
-def organize_by_defined_categories(target_path):
+def organise_by_defined_categories(target_path):
     """
-    Organizes PDFs within the specified target_path into category subfolders.
+    Organises PDFs within the specified target_path into category subfolders.
     """
     # Verify the directory exists
     if not os.path.exists(target_path):
@@ -483,7 +483,7 @@ def organize_by_defined_categories(target_path):
     for filename in pdf_files:
         # Create full path to the source file
         source_file_path = os.path.join(target_path, filename)
-        print(f"Analyzing: {filename}...")
+        print(f"Analysing: {filename}...")
         # 2. Determine category
         category = get_best_category(source_file_path)
         if category == "error":
@@ -506,8 +506,8 @@ if __name__ == "__main__":
     # Specify your path here
     my_papers_folder = './Papers'
     # Pass the path into the function
-    organize_by_defined_categories(my_papers_folder)
-    print("Organization complete.")
+    organise_by_defined_categories(my_papers_folder)
+    print("Organisation complete.")
 ```
 
 This approach scores keyword matches per category using a word-cleaning step (stripping punctuation with `filter(str.isalpha, word)`), wraps both the PDF-reading and the file-moving steps in their own `try`/`except` blocks, and **sorts files into folders while keeping their original filenames**.
@@ -528,5 +528,4 @@ shutil.rmtree(DEMO_DIR, ignore_errors=True)
 
 - Now you should already be able to use python to automate simple tasks that you need doing!
 - When you have a problem, break it into easy to solve chunks to develop a solution
-
 :::
