@@ -27,7 +27,7 @@ book:
         - materials/10_working_with_files.qmd
         - materials/11_create_your_own_script.qmd 
 
-    - part: "Session 4: Demonstrating NumPy"
+    - part: "Session 4: Introducing NumPy"
       chapters:
         #- materials/
         - materials/12_working_with_numpy.qmd
