@@ -15,9 +15,8 @@ This course is an python programming course for beginners. It introduces student
 - Understand why coding using python can be useful both for every day tasks and for work related tasks.
 - Be familiar with python syntax, data types, operators, control structures, functions and be able to utilise them when coding
 - Have awareness of how to work with files and install libraries
-- Have an awareness and basic understanding of the object oriented programming paradigm
-- Leave the course with a working python setup on your local machine and/or be comfortable starting to use an online platform e.g. google colab for personal use
-- Leave the course with a cheat sheet and examples which you are comfortable adapting for your own use cases
+- Leave the course with a working python setup on your local machine if desired
+- Leave the course with examples which you are comfortable adapting for your own use cases
 :::
 
 
@@ -34,7 +33,7 @@ No coding prerequisits are needed. Please follow the data and setup page instruc
 <!-- Training Developer note: comment the following section out if you did not assign levels to your exercises -->
 ### Exercises
 
-The majority of exercises here are simple and doable for all participants. there are however some stretch exercises that can be completed by those more competent, or at a later date to test yourself.
+The majority of exercises here are simple and doable for all participants. There are however some stretch exercises that can be completed by those more competent, or at a later date to test yourself.
 
 Exercises in these materials are labelled according to their level of difficulty:
 
@@ -64,5 +63,14 @@ If you think you should be added as an author, please get in touch with us.
 
 <!-- if there are no acknowledgements we can delete this section -->
 
-- List any other sources of materials that were used.
-- Or other people that may have advised during the material development (but are not authors).
+Shah, K. H. (2025). Intro to Python, Part III Systems Biology, University of Cambridge. https://doi.org/10.5281/zenodo.14651795
+
+Tavares, H., van Rongen, M., Cardona, A. (2024). Course Development Guidelines. https://cambiotraining.github.io/quarto-course-template/
+
+Python Programming, NST Part IB Mathematical and Computational Biology, ac812.github.io/mcb-python/
+
+W3Schools, Python Operators, https://www.w3schools.com/python/python_operators.asp
+
+Python Documentation, https://docs.python.org/3/library/stdtypes.html#boolean-operations-and-or-not
+
+NumPy Documentation https://numpy.org/doc/
